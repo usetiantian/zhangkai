@@ -101,3 +101,161 @@ qiankun-uzi/__pycache__/
 !/game_yaodao/assets/weapon/*.png
 !/game_yaodao/wx/assets/
 !/game_yaodao/wx/assets/**/*.png
+
+# ============================================================
+# 蓝莓 hermes 家目录规则（2026-12-06 rebase 合并并入）
+# 上方 = CC 红线保护 Git 防护网（CC 侧）
+# 下方 = hermes 运行时/凭据/大资产排除（蓝莓侧）
+# 两边规则集正交，无冲突；重复项无害。
+# ============================================================
+
+# 敏感文件
+.env
+.env.*
+*.env
+*.env.bak*
+*.env.keybak*
+*.keybak*
+auth.json
+auth.lock
+*.db
+*.db-shm
+*.db-wal
+# 2026-12-06 补：SQLite 备份的**后缀不是 .db**（形如 hermes-kg.db.bak_20261206_045550_pre-kg-intake-4），
+# 上面那条 `*.db` 匹配不到 ⇒ `git add -A` 会把备份 stage 进 PUBLIC 仓 (usetiantian/zhangkai)。
+# 备份内含 experiences.assistant_reply 原文 = 真 API key（2026-07-24 入库的 MINIMAX_CN_API_KEY）。
+# 根因：ignore 规则按"扩展名"写，而备份用的是"插入式后缀"。凡是"基名+分隔符+任意尾巴"的
+# 备份命名，都必须显式忽略，不能指望 `*.db` 兜住。
+# 判据：verify_selfgrowth.py "no real-looking key assignment in staged content" 曾长期报红。
+*.db.bak*
+*.db-*
+*.db.*
+*.bak
+*.bak_*
+*.bak.*
+state-snapshots/
+
+# 缓存
+cache/
+.cache/
+audio_cache/
+image_cache/
+images/
+models_dev_cache.json
+ollama_cloud_models_cache.json
+provider_models_cache.json
+models_dev_cache.etag
+context_length_cache.yaml
+source-checks/
+plugin-update-checks/
+telemetry/
+bootstrap-cache/
+
+# 配置（含API key）
+config.yaml
+config.yaml.backup
+config.yaml.bak*
+config.yaml.optimized
+config.yaml.multimode-optimized
+# 备份目录（内含 config.yaml 副本 = 真 API key）
+_backups/
+backups/
+.curator_backups/
+state.db.pre-update-emergency-*.bak
+
+# 运行时
+logs/
+sessions/
+sandboxes/
+lsp/
+bin/
+hooks/
+cron/
+# 蓝莓自己的skills，不是Hermes自带的
+skills/
+# 蓝莓自己的运营脚本（astock-*.py / cron_dep_preflight.py），同样不是Hermes自带的。
+# 2026-10-26 补：skills/ 被忽略但 scripts/ 没有 —— 口径不一致，
+# `git add -A` 会把蓝莓的运营脚本推进 PUBLIC 仓（usetiantian/zhangkai）。
+# 注释必须单独一行 —— gitignore 不支持行尾注释（2026-10-25 踩过）。
+scripts/
+# 本地个人资产（avatar.png，4KB，2026-09-15 生成，代码里无引用，从未跟踪过）。
+# 2026-10-26 补：同样会被 `git add -A` 带进 PUBLIC 仓。
+assets/
+pairing/
+pastes/
+processes.json
+sandboxes/
+interrupt_debug.log
+verification_evidence.db
+.update_check
+.hermes_history
+.skills_prompt_snapshot.json
+browser-profile/
+attachments/
+bot_relay/
+pending/
+state/
+locks/
+runtime/
+tools/
+installs/
+plugins/
+memories/
+models/
+*.pid
+*.lock
+hermes-agent/
+gateway-service/
+pets/
+blueberry-drafts/
+nul
+channel_directory.json
+feishu_seen_message_ids.json
+gateway_state.json
+gateway-starts.log
+spawn-ledger.json
+install_id
+desktop-build-stamp.json
+web-ui-build-stamp.json
+.npm_lock_hash_*
+.skip_upstream_prompt
+.update_exit_code
+.hermes-bootstrap-complete
+
+# Python
+__pycache__/
+*.pyc
+
+# 2026-11-23 补：hermes 家目录仓（remote=PUBLIC usetiantian/zhangkai）里
+# 下列运行时/敏感文件从未被 ignore —— `git add -A` 会把它们 stage 进去，
+# 其中 vault/vault.key、shared/nous_auth.json、secure/*.json 是真密钥/真凭据。
+# 根因：2026-10-26 补 skills/scripts/assets 时只堵了蓝莓自有目录，漏了这批。
+# 判据：verify_selfgrowth.py 的 "staged set is small"(<=10) 与
+#       "no real-looking key assignment in staged content" 两条长期报红。
+vault/
+secure/
+shared/
+state.db.pre-update-emergency-*.partial*
+composer-pastes/
+browser_articles.json
+freeze-violations.log
+docs/hermes_api_surface.json
+data/user/settings/model_catalog.json
+
+# 2026-12-04 补：本地大体积资产（canonical「staged set is small」长期报红，30→259）
+# novel_anatomy/ = 《凡人修仙传》全书章节正文 225 个文件 / 37.7MB。
+#   ⚠️ 这是**受版权保护的商业小说**全文，且本仓 remote=PUBLIC(usetiantian/zhangkai)。
+#   `git add -A` 会把整本书推进公开仓 —— 绝对不能发生。
+novel_anatomy/
+# evolution/ = 每周自进化的任务书/报告/程序产出（本地运营产物，非源码）。
+# evolution/repo 是嵌套 git 仓库（git 自己会警告 adding embedded git repository）。
+evolution/
+# 以下是运行时产物/临时文件，同样不该进仓：
+evidence_ledger/
+desktop/interrupted_turns.json
+gateway-connections.json
+gateway/lifecycle_notice_loop.json
+lint-r102-probe.json
+log_hash_salt
+shell-hooks-allowlist.json
+ui-preferences.json
