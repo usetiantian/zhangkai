@@ -1,0 +1,84 @@
+{
+  "aggregate_sha256": "49f853d17fa6ae284b7258529d563ca3c198c940e5b31284b97c74d973a8e161",
+  "canonicalization": "utf-8; CRLF/CR→LF; strip trailing spaces per line; single trailing LF",
+  "entries": [
+    {
+      "bytes": 16803,
+      "path": "2026-W49.md",
+      "sha256": "7077f254e37986784c9b0e85712cbff33752b59f790c7ae65017f98778fdc850"
+    },
+    {
+      "bytes": 167616,
+      "path": "skill-lint-2026-W49.json",
+      "sha256": "5ee11da6d8e0edd3c0818024087a539fe4999577cb56e71c172f1821300f34f8"
+    },
+    {
+      "bytes": 111486,
+      "path": "skill-lint-2026-W49.md",
+      "sha256": "6d3e60cb9822cbab59ddf9e2c5e469395f53e4892a223761ee3e5fc0ec3be87a"
+    },
+    {
+      "bytes": 5628,
+      "path": "skill-prose-lint/SKILL.md",
+      "sha256": "be355e6412e87e91ef96a612970bf413cc8d1fa679e30ed3e02484ad51bb1a88"
+    },
+    {
+      "bytes": 6995,
+      "path": "skill-prose-lint/scripts/_prove_artifact_manifest.py",
+      "sha256": "63de3d5221150cf00d66869bf6ecb3d859d05e4e297dc7979746eff2f79a67dd"
+    },
+    {
+      "bytes": 13678,
+      "path": "skill-prose-lint/scripts/_prove_skill_lint.py",
+      "sha256": "1ca0353994fce589eaa8bcc85a4b1873ce459352e09999987cc08fbb3b9cb084"
+    },
+    {
+      "bytes": 6903,
+      "path": "skill-prose-lint/scripts/blueberry_artifact_manifest.py",
+      "sha256": "de509a315f9149677b3c9a6ec1d66bc8e6e9c05a532ccc7dec8dc4d65020ddf0"
+    },
+    {
+      "bytes": 31579,
+      "path": "skill-prose-lint/scripts/blueberry_skill_lint.py",
+      "sha256": "a8a83fec0db52289986bb392f0a13c2b45c130675d49a957a0f16edbb5d648e9"
+    },
+    {
+      "bytes": 866,
+      "path": "staging/README.md",
+      "sha256": "818ed06863ddc34277465d1bfd350c21688b8eb875d691188a9cc3b609d1f695"
+    },
+    {
+      "bytes": 292799,
+      "path": "staging/skill-lint/REPORT-2026-W49.md",
+      "sha256": "f84cf3e4c720f3345ee4518f2bf174ef3b5e8975762bd3569c5b09b3fc9cd065"
+    },
+    {
+      "bytes": 5628,
+      "path": "staging/skill-lint/SKILL.md",
+      "sha256": "be355e6412e87e91ef96a612970bf413cc8d1fa679e30ed3e02484ad51bb1a88"
+    },
+    {
+      "bytes": 6995,
+      "path": "staging/skill-lint/scripts/_prove_artifact_manifest.py",
+      "sha256": "63de3d5221150cf00d66869bf6ecb3d859d05e4e297dc7979746eff2f79a67dd"
+    },
+    {
+      "bytes": 13678,
+      "path": "staging/skill-lint/scripts/_prove_skill_lint.py",
+      "sha256": "1ca0353994fce589eaa8bcc85a4b1873ce459352e09999987cc08fbb3b9cb084"
+    },
+    {
+      "bytes": 6903,
+      "path": "staging/skill-lint/scripts/blueberry_artifact_manifest.py",
+      "sha256": "de509a315f9149677b3c9a6ec1d66bc8e6e9c05a532ccc7dec8dc4d65020ddf0"
+    },
+    {
+      "bytes": 31579,
+      "path": "staging/skill-lint/scripts/blueberry_skill_lint.py",
+      "sha256": "a8a83fec0db52289986bb392f0a13c2b45c130675d49a957a0f16edbb5d648e9"
+    }
+  ],
+  "file_count": 15,
+  "root": "2026-W49",
+  "schema": "blueberry.artifact.manifest/v1"
+}
