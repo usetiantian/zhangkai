@@ -76,11 +76,29 @@ sqlite3 "file:hermes-kg.db?mode=ro" \
 | 真 key 实测 | 脱敏前命中 **5** 处 ⇒ 脱敏后 **0** 处，**无残留** |
 | 工具输出完整性 | 215 字 → 215 字，**完全一致** |
 
-## 尚未接入（待拍板）
+## 已接入写入路径（2026-12-06 06:00 轮）
 
-`experience.py` 在 canonical 冻结快照的 307 个映射文件内，运行期改它 ⇒ 冻结守卫报漂移 ⇒ 假红。
-接入方式很小：在 `record()` 写库前对三个字段各过一次 `redact()`，
-FTS 索引那两处用脱敏后的值。详见周报「待拍板」第 8 条。
+canonical 于 06:00 结束 ⇒ 冻结快照释放 ⇒ `plugins/hermes-kg/experience.py` 可安全改动。
+
+接入点：`record()` 里 `tool_text` 拼好之后、`INSERT INTO experiences` 之前，
+对三个字段各过一次 `redact.redact_fields()`。
+
+**为什么必须在那个位置**：脱敏要在**所有下游使用点之前**——
+入库 / FTS 双写 / 教训抽取 / embedding 文本源。漏掉任何一处就仍有副本残留。
+（第一次插在 `record()` 开头是错的：那时 `tool_text` 还没定义 ⇒ NameError。）
+
+**端到端实测**（副本上跑，live 库零写入）：
+
+| 检查项 | 结果 |
+|---|---|
+| `experiences.user_input` | `MINIMAX_CN_API_KEY=[REDACTED]` |
+| `experiences.assistant_reply` | `MINIMAX_CN_API_KEY=[REDACTED]` |
+| `experiences.tool_output` | `KeyError: [REDACTED]`，`Traceback` / `line 128` **结构完整保留** |
+| `exp_fts`（FTS 索引） | `[REDACTED]` ← **只有入库前脱敏才有这个效果** |
+| 真凭据残留（含 FTS） | **0 处** |
+| 教训抽取 | 不受影响（结构未改） |
+
+详见周报「十三、体检修红（第三轮）」。
 
 ## 来源
 
