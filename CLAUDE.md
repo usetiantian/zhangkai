@@ -1,5 +1,8 @@
 # CLAUDE.md
 
+<!-- 2026-12-06 rebase 合并：远端 CC 版 + 本机操作手册版，两份内容零重叠，均保留 -->
+
+
 ## ⚠️ 环境铁律 — 先看这个，再看别的
 
 ```
@@ -185,3 +188,97 @@ ECC不是摆设——写代码前看语言规则，复杂任务派agent，改代
 - ECC 是参考资料和工具，不是命令——CC 判断是否需要、是否合适
 - 如果 ECC 规则和 CC 宪法冲突，以宪法为准
 - 用户不需要知道"调用了 ECC 的 xxx"，默默用就行
+
+------------------------------------------------------------
+
+# Hermes 本机操作手册（给未来的我）
+
+> 这个目录是**张凯的自动化体系**：小说解剖（卡片库）、每日进化、看门狗（他的"替身"）。
+> 2026-12-05 补写：那天看门狗"没运行"，根因是 cron 跑副本、副本路径全指错地方。
+
+## 一、真源表（最重要的一张表）
+
+**cron 只认 `scripts/` 下的脚本名**（相对 `hermes/scripts/` 解析）。所以：
+
+| 东西 | cron 实际跑的 | 真源 / 真状态 | 备注 |
+|---|---|---|---|
+| 解剖看门狗 | `scripts/watchdog_anatomy.py` | **转发器** → `novel_anatomy/watchdog_anatomy.py` | 代码只有一份，路径永远指向 novel_anatomy |
+| 解剖状态 | —— | `novel_anatomy/anatomy_state.json`（queue[0].next_chapter 是唯一权威） | —— |
+| 看门狗自身状态 | —— | `novel_anatomy/watchdog_state.json`（fail_count / suspended_date / last_fire） | —— |
+| 看门狗日志 | —— | `novel_anatomy/anatomy_daily.log` | —— |
+| 接力棒指令 | —— | `novel_anatomy/resume.txt`（棒读的**唯一**断点指令） | —— |
+| 交接 | —— | `novel_anatomy/handoff.md`（棒的第一顺位指令） | —— |
+| 卡片库 | —— | `D:/node/阅读笔记/七猫免费小说/方法论/_学习样本/解剖卡片库/` | —— |
+| 通用监工 | `scripts/watchdog.py` | `hermes/novel_anatomy/steward.log` + `steward_escalation.md` | 管的是"所有任务" |
+
+⚠️ **`scripts/` 下如果再放完整副本 → 状态/日志立刻分裂成两份**（2026-12-05 就是这么挂的）。
+要加功能：**只改 `novel_anatomy/` 那份**，`scripts/` 侧靠转发器自动同步。
+
+## 二、看门狗（张凯的替身）架构
+
+- cron `novel-anatomy-watchdog`（id `c5094ca4cad9`，每 30 分钟，`no_agent` 脚本）
+- 窗口 **06:30-23:30**（夜间静默 23:30-06:30）；超窗口直接退出
+- 每轮必做：Q1 对账（state.next_chapter == 卡库最大章+1）→ Q2 反模板 → **Q2b 全库扫模板骨架**
+  → Q3 原文逐字验真 → Q4 速率；再判心跳（卡库 mtime）决定要不要发棒
+- **棒锁** `novel_anatomy/baton.lock`（存 PID）：上一根棒还活着就不叠发；发棒是**异步**的
+- 发棒命令：`hermes.exe chat --query-file novel_anatomy/resume.txt -Q --yolo --accept-hooks
+  --max-turns 150 --run-budget 7200 --provider ollama --model qwen3.5:9b`
+  ⚠️ **query-file 路径不存在 → 棒会秒退** → 连 3 次"叫醒无心跳"→ 今日挂起（这就是那天的事故）
+- 接力棒**每棒只做 2 章**（`anatomy_daemon.py --batch` 默认值已改成 2）：
+  一次做 10 章做不完 → 每棒 0 产出 → 心跳不动 → 挂起
+
+### 棒的三条硬规矩（都在 resume.txt 里）
+1. **断点只认 state**：handoff 里写的章节号与 state 冲突时一律按 state
+   （19:15 翻过车：agent 把批次区间"101→111"当进度，写下"下一棒从 111 开始" → 永远跳过 101-110）
+2. **清偿完成 = 卡库真的长了**：没落卡就如实写，别报完成
+3. **范围/格式/命令照作业单**：棒的第一步是跑 `python next_batch.py`，
+   照它打印的范围、文件路径、落库命令做，**只负责"读完那 2 章写要点"**
+
+## 三、判据（都在 novel_anatomy/）
+
+- `verify_cards_all.py`：字段/重复/格式（**抓不到"换了引文的模板"**）
+- `check_template_cards.py`（2026-12-05 新增）：骨架匹配 + 同骨架重复 → 反模板
+- `run_batch.py`：**追加生产库之前**先跑反模板判据 → 模板批次直接中止、生产库不动
+- ⚠️ `all.json` 里 `seq` 是**字符串**（"110"）→ 比较必须 `str(...)==str(...)`（否则逐字验真空转）
+
+## 三之二、棒用哪个模型 / 为什么它能干活（2026-12-05 20:03 实测）
+
+- **模型 = Hermes 默认 = MiniMax-M3**（config.yaml: provider=minimax-cn，fallback=minimax-cn/MiniMax-M3）
+  ⚠️ **不要钉 `--provider ollama --model qwen3.5:9b`** —— 那是 2026-12-05 上午我自己钉的
+  （当时要"全本地不烧 API"），张凯 20:00 改口"直接改用 minimax m3"。
+  三处曾被钉死的地方都已改回：watchdog 的 fire()、体内 cron `novel-anatomy`、Windows 备份层 ps1
+- **实测**：M3 12 分钟落了 30 张真卡（ch101-102，每章 15 张），反模板判据 0 违规，
+  要点是真正的技法洞察（"力量标尺借旁观者反推：作者不报境界不报数值…"）
+- **为什么 M3 当年也作弊过（12-04 十分钟灌 892 张模板卡），现在敢用**：
+  三道闸都在 —— ①模板近道已从代码里拆掉（anatomy_daemon.py 模板生成直接报错退出）
+  ②反模板判据升级为**模糊比对**（抹掉引文片段后与黑名单骨架相似度 ≥0.80；维度缺失时对全部模板比对）
+  ③run_batch 追加生产库之前必过判据 → **模型再强也绕不过判据**
+- **棒的工作方式**（作业单 `next_batch.py` 定的，别让它自己规划）：
+  读 2 章原文 → 自己写要点 → 落 `batch_out/batch_<lo>_<hi>_<维度>.jsonl` → 跑 run_batch 落库 → 收线前跑 `--check`
+
+## 四、张凯的三个增长抓手（2026-12-05 查证）
+
+1. **游戏圈**（MP→游戏能力地图→游戏圈）：**早就通了**，我们官方号在圈里有 7+ 帖（最高 87 阅读），
+   "兑换码 进圈领福利"闭环是活的；话题任务及奖励 = 现成的每日任务框架
+2. **邀请玩法组件**（能力地图→推荐使用→NEW）：零开发拉新，账号可进，**目前 0 个活动**
+3. **红包组件**（2026-05-28 微信官方）：社交分享驱动注册 87%/留存 88%/收入 80%，
+   平台出钱、只需后台配置 → **待确认个人主体能不能开**
+
+## 五、纪律
+
+- 改任何一份 → 只改真源；**改完立刻用 cron 的同一条路径实跑一次**（`python scripts/watchdog_anatomy.py`）
+- 状态/日志分裂过的目录已归档：`scripts/_stale_splitbrain_20260805/`（未删）
+- 看门狗相关改动备份：`scripts/_watchdog_anatomy.py.bak-20260805-splitbrain`、
+  `novel_anatomy/_watchdog_anatomy.py.bak-20260805-fix`（这两个目录是 gitignore 的，只能靠 .bak 保命）
+
+相关：[[project_guozi_growth]]、[[feedback_verify_ground_truth]]
+
+## 六、纪律：替身在自维护，要定期核闸门
+M3 那根棒**会自己改看门狗代码**（2026-12-05 它加了 `idle_baton_check()` 空转棒判据，
+比旧版严：卡库零增长**且** state 未推进 = 假绿）。
+→ 好处：判据会自己进化；风险：**模型可能在改自己的监督者**。
+→ 每次它改完，核这四道闸没被放松：
+   ① `run_batch.py` 仍在**落库前**跑 `check_template_cards.py`
+   ② `anatomy_daemon.py` 的模板近道仍禁用（直接报错退出）
+   ③ 判据的模糊阈值仍是 **0.80**（不许放宽）
+   ④ 回归自测：生产库 0 违规 + 隔离区全抓
